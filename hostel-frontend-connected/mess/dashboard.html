@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'dashboard',
+    eyebrow: 'Mess Office',
+    title: 'Overview',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const mgrRecord = DB.MESS_MANAGER.find(m => m.ManagerID === session.UserID);
+    const cards = messFull();
+    const active = cards.filter(c => c.Status === 'Active').length;
+
+    const byPackage = {};
+    cards.forEach(c => { byPackage[c.PackageType] = (byPackage[c.PackageType]||0) + 1; });
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="id-card">
+        <div class="id-left">
+          <div class="id-eyebrow">Mess Manager</div>
+          <h2>${session.Name}</h2>
+          <div class="id-meta">${mgrRecord.Shift} shift &middot; ${session.Email}</div>
+        </div>
+        <div class="id-right">
+          <div class="id-stat">
+            <div class="n">${active}</div>
+            <div class="l">Active Cards</div>
+          </div>
+          <div class="id-stat">
+            <div class="n">${cards.length}</div>
+            <div class="l">Total Issued</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:22px;">
+        ${Object.entries(byPackage).map(([pkg, count], i) => `
+          <div class="stat-card accent-${['rust','green','amber'][i % 3]}">
+            <div class="label">${pkg} package</div>
+            <div class="value">${count}</div>
+            <div class="delta">students enrolled</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="section-head">
+        <h2>All mess cards</h2>
+        <a href="mess.html" class="muted" style="font-size:12.5px;">Manage →</a>
+      </div>
+      <table class="ledger">
+        <thead><tr><th>Student</th><th>Roll No.</th><th>Package</th><th>Issued</th><th>Status</th></tr></thead>
+        <tbody>
+          ${cards.map(c => `
+            <tr>
+              <td>${c.student.Name}</td>
+              <td class="mono">${c.student.RollNo}</td>
+              <td>${c.PackageType}</td>
+              <td>${fmtDate(c.MealDate)}</td>
+              <td><span class="pill ${c.Status==='Active'?'green':'brick'}">${c.Status}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>

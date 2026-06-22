@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Application — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'applications',
+    eyebrow: 'Student Portal',
+    title: 'My Application',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const app = applicationsFull().find(a => a.StudentID === session.UserID);
+
+    const steps = ['Pending', 'Approved'];
+    const stepIndex = app ? (app.Status === 'Rejected' ? -1 : steps.indexOf(app.Status)) : -1;
+
+    document.getElementById('page-content').innerHTML = app ? `
+      <div class="card card-pad">
+        <div class="flex-between" style="margin-bottom:18px;">
+          <div>
+            <div class="muted mono" style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em;">Application #${String(app.AppID).padStart(4,'0')}</div>
+            <h2 style="margin-top:4px;">${app.RequestedType} room request</h2>
+          </div>
+          <span class="pill ${app.Status === 'Approved' ? 'green' : app.Status === 'Rejected' ? 'brick' : 'amber'}">${app.Status}</span>
+        </div>
+
+        <div class="grid grid-3" style="margin-bottom:24px;">
+          <div>
+            <label>Submitted</label>
+            <div class="mono">${fmtDate(app.AppDate)}</div>
+          </div>
+          <div>
+            <label>Requested room type</label>
+            <div class="mono">${app.RequestedType}</div>
+          </div>
+          <div>
+            <label>Assigned room</label>
+            <div class="mono">${app.room ? app.room.RoomNumber + ' (Floor ' + floorById(app.room.FloorID).FloorNumber + ')' : 'Not yet assigned'}</div>
+          </div>
+        </div>
+
+        <label style="margin-bottom:10px;">Status timeline</label>
+        <div class="flex gap-12" style="margin-top:10px;">
+          ${['Submitted', 'Under warden review', 'Approved & room assigned'].map((label, i) => {
+            const active = app.Status === 'Approved' ? true : i === 0;
+            const current = (app.Status === 'Pending' && i === 1) || (app.Status === 'Approved' && i === 2);
+            return `
+              <div style="flex:1; text-align:center;">
+                <div style="width:14px; height:14px; border-radius:50%; margin:0 auto 8px; background:${active || current ? 'var(--green)' : 'var(--paper-line)'};"></div>
+                <div style="font-size:12px; color:${active || current ? 'var(--navy-950)' : 'var(--ink-soft)'};">${label}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${app.warden ? `
+          <div class="muted" style="margin-top:24px; font-size:13px; border-top:1px solid var(--paper-line); padding-top:16px;">
+            Reviewed by warden <b style="color:var(--navy-900);">${app.warden.Name}</b>, ${app.warden ? DB.WARDEN.find(w=>w.WardenID===app.warden.UserID)?.AssignedBlock : ''}
+          </div>
+        ` : ''}
+      </div>
+    ` : `
+      <div class="card empty-state">
+        <div class="icon">📋</div>
+        <div class="title">No application on file</div>
+        <p>You haven't submitted a room request yet.</p>
+        <a class="btn btn-rust" href="../application.html" style="margin-top:8px; text-decoration:none;">Start new application</a>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>

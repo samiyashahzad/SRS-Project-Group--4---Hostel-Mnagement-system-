@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'reports',
+    eyebrow: 'Admin Console',
+    title: 'Reports',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const payments = paymentsFull();
+    const apps = applicationsFull();
+    const rooms = roomsFull();
+    const mess = messFull();
+
+    const revenue = payments.filter(p=>p.Status==='Paid').reduce((s,p)=>s+Number(p.Amount),0);
+    const outstanding = payments.filter(p=>p.Status!=='Paid').reduce((s,p)=>s+Number(p.Amount),0);
+
+    const byType = {};
+    apps.forEach(a => { byType[a.RequestedType] = (byType[a.RequestedType]||0) + 1; });
+
+    const byPackage = {};
+    mess.forEach(m => { byPackage[m.PackageType] = (byPackage[m.PackageType]||0) + 1; });
+
+    const maxType = Math.max(...Object.values(byType), 1);
+    const maxPkg = Math.max(...Object.values(byPackage), 1);
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-2">
+        <div class="card card-pad">
+          <h2 style="font-size:17px; margin-bottom:18px;">Financial summary</h2>
+          <div class="grid grid-2" style="margin-bottom:16px;">
+            <div>
+              <label>Revenue collected</label>
+              <div class="mono" style="font-size:18px; color:var(--green);">${fmtMoney(revenue)}</div>
+            </div>
+            <div>
+              <label>Outstanding</label>
+              <div class="mono" style="font-size:18px; color:var(--brick);">${fmtMoney(outstanding)}</div>
+            </div>
+          </div>
+          <label>Collection rate</label>
+          <div style="background:var(--paper-dim); border-radius:100px; height:10px; margin-top:8px; overflow:hidden;">
+            <div style="background:var(--green); height:100%; width:${Math.round(revenue/(revenue+outstanding)*100)}%;"></div>
+          </div>
+          <div class="muted mono" style="font-size:11px; margin-top:6px;">${Math.round(revenue/(revenue+outstanding)*100)}% of total fees collected</div>
+        </div>
+
+        <div class="card card-pad">
+          <h2 style="font-size:17px; margin-bottom:18px;">Room demand by type</h2>
+          ${Object.entries(byType).map(([type, count]) => `
+            <div style="margin-bottom:12px;">
+              <div class="flex-between" style="font-size:12.5px; margin-bottom:4px;">
+                <span>${type}</span><span class="mono muted">${count}</span>
+              </div>
+              <div style="background:var(--paper-dim); border-radius:100px; height:8px; overflow:hidden;">
+                <div style="background:var(--navy-900); height:100%; width:${count/maxType*100}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:18px;">
+        <div class="card card-pad">
+          <h2 style="font-size:17px; margin-bottom:18px;">Mess package distribution</h2>
+          ${Object.entries(byPackage).map(([pkg, count]) => `
+            <div style="margin-bottom:12px;">
+              <div class="flex-between" style="font-size:12.5px; margin-bottom:4px;">
+                <span>${pkg}</span><span class="mono muted">${count}</span>
+              </div>
+              <div style="background:var(--paper-dim); border-radius:100px; height:8px; overflow:hidden;">
+                <div style="background:var(--rust); height:100%; width:${count/maxPkg*100}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card card-pad">
+          <h2 style="font-size:17px; margin-bottom:18px;">Occupancy by floor</h2>
+          ${[...new Set(rooms.map(r=>r.floor.FloorNumber))].map(fn => {
+            const fr = rooms.filter(r=>r.floor.FloorNumber===fn);
+            const cap = fr.reduce((s,r)=>s+r.Capacity,0);
+            const occ = fr.reduce((s,r)=>s+r.CurrentOccupants,0);
+            return `
+              <div style="margin-bottom:12px;">
+                <div class="flex-between" style="font-size:12.5px; margin-bottom:4px;">
+                  <span>Floor ${fn}</span><span class="mono muted">${occ}/${cap}</span>
+                </div>
+                <div style="background:var(--paper-dim); border-radius:100px; height:8px; overflow:hidden;">
+                  <div style="background:var(--amber); height:100%; width:${occ/cap*100}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>

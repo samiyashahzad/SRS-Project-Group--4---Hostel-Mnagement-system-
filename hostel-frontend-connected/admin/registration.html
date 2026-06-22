@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'registration',
+    eyebrow: 'Admin Console',
+    title: 'Student Registration',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const content = document.getElementById('page-content');
+    const studentCount = allStudentsFull().length;
+
+    content.innerHTML = `
+      <div class="grid grid-3" style="margin-bottom:18px;">
+        <div class="stat-card accent-navy">
+          <div class="label">Existing students</div>
+          <div class="value">${studentCount}</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="label">New record</div>
+          <div class="value">USER + STUDENT</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="label">Login access</div>
+          <div class="value">Ready</div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <h2 style="font-size:18px; margin-bottom:18px;">Register a student</h2>
+        <form id="registration-form">
+          <div class="grid grid-2">
+            <div class="field">
+              <label for="name">Full name</label>
+              <input id="name" type="text" placeholder="Ayesha Khan" required>
+            </div>
+            <div class="field">
+              <label for="username">Username</label>
+              <input id="username" type="text" placeholder="ayesha_khan" required>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="student123" required>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="ayesha@gmail.com" required>
+            </div>
+            <div class="field">
+              <label for="contact_no">Contact number</label>
+              <input id="contact_no" type="text" placeholder="03XXXXXXXXX" required>
+            </div>
+            <div class="field">
+              <label for="roll_no">Roll number</label>
+              <input id="roll_no" type="text" placeholder="BSAI51S25R012" required>
+            </div>
+            <div class="field">
+              <label for="dept">Department</label>
+              <input id="dept" type="text" placeholder="Artificial Intelligence" required>
+            </div>
+            <div class="field">
+              <label for="gender">Gender</label>
+              <select id="gender" required>
+                <option value="">Select gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;">
+            <button class="btn btn-primary" type="submit" id="submit-btn">Create student</button>
+          </div>
+        </form>
+
+        <div id="registration-message" class="demo-note" style="display:none; margin-top:16px;"></div>
+      </div>
+    `;
+
+    const form = document.getElementById('registration-form');
+    const message = document.getElementById('registration-message');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      message.style.display = 'none';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating...';
+
+      const payload = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        contact_no: document.getElementById('contact_no').value.trim(),
+        roll_no: document.getElementById('roll_no').value.trim(),
+        dept: document.getElementById('dept').value.trim(),
+        gender: document.getElementById('gender').value,
+      };
+
+      try {
+        const result = addStudent(payload);
+        message.textContent = `Student created successfully. New User ID: ${result.student_id ?? 'saved'}`;
+        message.style.display = 'block';
+        form.reset();
+      } catch (err) {
+        message.textContent = err.message || 'Could not create student.';
+        message.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create student';
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

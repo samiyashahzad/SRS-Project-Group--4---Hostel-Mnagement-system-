@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'students',
+    eyebrow: 'Admin Console',
+    title: 'Students',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const students = allStudentsFull();
+    const apps = applicationsFull();
+    const payments = paymentsFull();
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="section-head">
+        <h2>All students</h2>
+        <span class="count">${students.length} enrolled</span>
+      </div>
+      <table class="ledger">
+        <thead>
+          <tr><th>Name</th><th>Roll No.</th><th>Department</th><th>Email</th><th>Room</th><th>Fee status</th></tr>
+        </thead>
+        <tbody>
+          ${students.map(s => {
+            const app = apps.find(a => a.StudentID === s.UserID && a.Status === 'Approved');
+            const pay = payments.find(p => p.StudentID === s.UserID);
+            const feeMap = { Paid: 'green', Pending: 'amber', Unpaid: 'brick' };
+            return `
+              <tr>
+                <td>${s.Name}</td>
+                <td class="mono">${s.RollNo}</td>
+                <td>${s.Dept}</td>
+                <td class="mono" style="font-size:12px;">${s.Email}</td>
+                <td class="mono">${app ? app.room.RoomNumber : '—'}</td>
+                <td>${pay ? `<span class="pill ${feeMap[pay.Status]}">${pay.Status}</span>` : '—'}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>

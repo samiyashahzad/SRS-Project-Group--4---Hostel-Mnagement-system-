@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admissions — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'admissions',
+    eyebrow: 'Warden Console',
+    title: 'Hostel Admissions',
+    metaRight: fmtDate(new Date()),
+  });
+
+  function roomOptionsHtml(selectedId) {
+    const rooms = roomsFull().filter(r => r.Status !== 'Full');
+    return rooms.map(r => `
+      <option value="${r.RoomID}" ${String(r.RoomID) === String(selectedId || '') ? 'selected' : ''}>
+        ${r.RoomNumber} - Floor ${r.floor.FloorNumber} (${r.CurrentOccupants}/${r.Capacity})
+      </option>
+    `).join('');
+  }
+
+  function renderTable() {
+    const apps = publicApplicationsFull();
+
+    document.getElementById('admissions-table').innerHTML = apps.length ? `
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>App ID</th>
+            <th>Applicant</th>
+            <th>Credentials</th>
+            <th>Requested Type</th>
+            <th>Room</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${apps.map(a => `
+            <tr>
+              <td class="mono">#${String(a.ApplicationID).padStart(4, '0')}</td>
+              <td>
+                <div>${a.Name}</div>
+                <div class="muted mono" style="font-size:12px;">${a.Email}</div>
+                <div class="muted mono" style="font-size:12px;">${a.RollNo}</div>
+              </td>
+              <td class="mono" style="font-size:12px;">
+                ${a.Username}
+              </td>
+              <td>${a.RequestedType}</td>
+              <td>${a.room ? `${a.room.RoomNumber}` : '—'}</td>
+              <td><span class="pill ${a.Status === 'Approved' ? 'green' : a.Status === 'Rejected' ? 'brick' : 'amber'}">${a.Status}</span></td>
+              <td>
+                ${a.Status === 'Pending' ? `
+                  <div style="display:flex; flex-direction:column; gap:8px;">
+                    <select id="room-${a.ApplicationID}" style="font-size:12px; padding:5px 8px;">
+                      <option value="">Assign room...</option>
+                      ${roomOptionsHtml(a.AssignedRoomID)}
+                    </select>
+                    <div style="display:flex; gap:8px;">
+                      <button class="btn btn-sm" style="background:var(--green); color:white;" onclick="approve(${a.ApplicationID})">Approve</button>
+                      <button class="btn btn-ghost btn-sm" onclick="reject(${a.ApplicationID})">Reject</button>
+                    </div>
+                  </div>
+                ` : `
+                  <span class="muted" style="font-size:12px;">Handled</span>
+                `}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : `
+      <div class="card empty-state">
+        <div class="icon">📨</div>
+        <div class="title">No admissions yet</div>
+        <p>New student applications will appear here.</p>
+      </div>
+    `;
+  }
+
+  function approve(applicationId) {
+    const select = document.getElementById(`room-${applicationId}`);
+    const roomId = select ? Number(select.value) : null;
+    if (!roomId) {
+      alert('Please choose a room before approving.');
+      return;
+    }
+    try {
+      decidePublicApplication(applicationId, 'Approved', session.UserID, roomId);
+      renderTable();
+    } catch (err) {
+      alert(err.message || 'Could not approve application.');
+    }
+  }
+
+  function reject(applicationId) {
+    try {
+      decidePublicApplication(applicationId, 'Rejected', session.UserID, null);
+      renderTable();
+    } catch (err) {
+      alert(err.message || 'Could not reject application.');
+    }
+  }
+
+  if (session) {
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-3" style="margin-bottom:8px;">
+        <div class="stat-card accent-amber">
+          <div class="label">Pending</div>
+          <div class="value">${publicApplicationsFull().filter(a => a.Status === 'Pending').length}</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="label">Approved</div>
+          <div class="value">${publicApplicationsFull().filter(a => a.Status === 'Approved').length}</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Rejected</div>
+          <div class="value">${publicApplicationsFull().filter(a => a.Status === 'Rejected').length}</div>
+        </div>
+      </div>
+      <div id="admissions-table"></div>
+    `;
+    renderTable();
+    window.approve = approve;
+    window.reject = reject;
+  }
+</script>
+
+</body>
+</html>

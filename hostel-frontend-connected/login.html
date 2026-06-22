@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University of Sargodha Hostel Management System — Sign In</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<div class="login-wrap">
+
+  <div class="login-art">
+    <div class="brandmark">
+      University of Sargodha Hostel Management System
+    </div>
+
+   
+
+    <div class="stamp">Block A &amp; B · University of Sargodha Hostel Management System · Est. records 2026</div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-box">
+      <div class="eyebrow">Sign in</div>
+      <h1>Welcome back</h1>
+      <p class="sub-copy">Enter your real username and password from the USER table.</p>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="e.g. samiya_shahzad" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary" id="login-btn">Sign in</button>
+      </form>
+
+      <a class="btn btn-ghost" href="application.html" style="display:block; margin-top:12px; text-align:center; text-decoration:none;">
+        New Student -&gt; Registration
+      </a>
+
+      <div id="login-error" class="demo-note" style="display:none; border-color:var(--brick); color:var(--brick);"></div>
+
+      <div class="demo-note">
+        This now checks your <b>real MySQL database</b> via the Flask API at
+        <span class="mono">127.0.0.1:5000</span>. Make sure <span class="mono">app.py</span> is running first.
+      </div>
+
+      <p class="login-foot">Trouble signing in? Contact the warden's office, Block A.</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  const ROLE_HOME = {
+    Student: "student/dashboard.html",
+    Warden: "warden/dashboard.html",
+    Admin: "admin/dashboard.html",
+    Accountant: "accountant/dashboard.html",
+    MessManager: "mess/dashboard.html",
+  };
+
+  const form = document.getElementById("login-form");
+  const errorBox = document.getElementById("login-error");
+  const loginBtn = document.getElementById("login-btn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorBox.style.display = "none";
+    loginBtn.textContent = "Signing in…";
+    loginBtn.disabled = true;
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    try {
+      const user = await loginRequest(username, password);
+      setSessionUser(user);
+      window.location.href = ROLE_HOME[user.Role] || "login.html";
+    } catch (err) {
+      errorBox.textContent = err.message.includes("fetch")
+        ? "Can't reach the backend. Is app.py running at 127.0.0.1:5000?"
+        : err.message;
+      errorBox.style.display = "block";
+      loginBtn.textContent = "Sign in";
+      loginBtn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>

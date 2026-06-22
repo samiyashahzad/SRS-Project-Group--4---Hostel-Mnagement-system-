@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'dashboard',
+    eyebrow: 'Accounts Office',
+    title: 'Overview',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const accRecord = DB.ACCOUNTANT.find(a => a.AccountantID === session.UserID);
+    const payments = paymentsFull();
+    const revenue = payments.filter(p=>p.Status==='Paid').reduce((s,p)=>s+Number(p.Amount),0);
+    const outstanding = payments.filter(p=>p.Status!=='Paid').reduce((s,p)=>s+Number(p.Amount),0);
+
+    const statusPill = (status) => {
+      const map = { Paid: 'green', Unpaid: 'brick', Pending: 'amber' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="id-card">
+        <div class="id-left">
+          <div class="id-eyebrow">Employee ${accRecord.EmployeeNo}</div>
+          <h2>${session.Name}</h2>
+          <div class="id-meta">Accounts Office &middot; ${session.Email}</div>
+        </div>
+        <div class="id-right">
+          <div class="id-stat">
+            <div class="n">${payments.length}</div>
+            <div class="l">Records</div>
+          </div>
+          <div class="id-stat">
+            <div class="n">${payments.filter(p=>p.Status!=='Paid').length}</div>
+            <div class="l">Outstanding</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:22px;">
+        <div class="stat-card accent-green">
+          <div class="label">Revenue collected</div>
+          <div class="value">${fmtMoney(revenue)}</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Outstanding</div>
+          <div class="value">${fmtMoney(outstanding)}</div>
+        </div>
+        <div class="stat-card accent-navy">
+          <div class="label">Total transactions</div>
+          <div class="value">${payments.length}</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Recent payments</h2>
+        <a href="fees.html" class="muted" style="font-size:12.5px;">View ledger →</a>
+      </div>
+      <table class="ledger">
+        <thead><tr><th>Student</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th></tr></thead>
+        <tbody>
+          ${payments.map(p => `
+            <tr>
+              <td>${p.student.Name}</td>
+              <td class="mono">${fmtMoney(p.Amount)}</td>
+              <td>${fmtDate(p.PaymentDate)}</td>
+              <td>${p.PaymentType}</td>
+              <td>${statusPill(p.Status)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>
