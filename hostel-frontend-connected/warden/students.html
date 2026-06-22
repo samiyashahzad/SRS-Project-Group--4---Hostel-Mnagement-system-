@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Residents — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'students',
+    eyebrow: 'Warden Console',
+    title: 'Residents',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const students = allStudentsFull();
+    const apps = applicationsFull();
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="section-head">
+        <h2>All residents</h2>
+        <span class="count">${students.length} students</span>
+      </div>
+      <table class="ledger">
+        <thead>
+          <tr><th>Name</th><th>Roll No.</th><th>Department</th><th>Gender</th><th>Room</th><th>Contact</th></tr>
+        </thead>
+        <tbody>
+          ${students.map(s => {
+            const app = apps.find(a => a.StudentID === s.UserID && a.Status === 'Approved');
+            return `
+              <tr>
+                <td>${s.Name}</td>
+                <td class="mono">${s.RollNo}</td>
+                <td>${s.Dept}</td>
+                <td>${s.Gender}</td>
+                <td class="mono">${app ? app.room.RoomNumber : '—'}</td>
+                <td class="mono">${s.ContactNo}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>

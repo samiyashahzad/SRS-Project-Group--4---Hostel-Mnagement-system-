@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'dashboard',
+    eyebrow: 'Warden Console',
+    title: 'Overview',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const wardenRecord = DB.WARDEN.find(w => w.WardenID === session.UserID);
+    const apps = applicationsFull();
+    const pending = apps.filter(a => a.Status === 'Pending');
+    const rooms = roomsFull();
+    const totalCap = rooms.reduce((s, r) => s + r.Capacity, 0);
+    const totalOcc = rooms.reduce((s, r) => s + r.CurrentOccupants, 0);
+    const students = allStudentsFull();
+
+    const statusPill = (status) => {
+      const map = { Approved: 'green', Pending: 'amber', Rejected: 'brick' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="id-card">
+        <div class="id-left">
+          <div class="id-eyebrow">Warden on Duty</div>
+          <h2>${session.Name}</h2>
+          <div class="id-meta">${wardenRecord.AssignedBlock} &middot; ${wardenRecord.Shift} shift</div>
+        </div>
+        <div class="id-right">
+          <div class="id-stat">
+            <div class="n">${pending.length}</div>
+            <div class="l">Pending Apps</div>
+          </div>
+          <div class="id-stat">
+            <div class="n">${totalOcc}/${totalCap}</div>
+            <div class="l">Beds Filled</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-top:22px;">
+        <div class="stat-card accent-amber">
+          <div class="label">Pending applications</div>
+          <div class="value">${pending.length}</div>
+          <div class="delta">Awaiting your review</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="label">Rooms available</div>
+          <div class="value">${rooms.filter(r => r.Status === 'Available').length}</div>
+          <div class="delta">of ${rooms.length} total rooms</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Rooms full</div>
+          <div class="value">${rooms.filter(r => r.Status === 'Full').length}</div>
+          <div class="delta">at capacity</div>
+        </div>
+        <div class="stat-card accent-navy">
+          <div class="label">Residents</div>
+          <div class="value">${students.length}</div>
+          <div class="delta">under ${wardenRecord.AssignedBlock}</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Applications needing review</h2>
+        <a href="applications.html" class="muted" style="font-size:12.5px;">View all →</a>
+      </div>
+
+      ${pending.length ? `
+        <table class="ledger">
+          <thead>
+            <tr><th>Student</th><th>Roll No.</th><th>Requested</th><th>Room</th><th>Date</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            ${pending.map(a => `
+              <tr>
+                <td>${a.student.Name}</td>
+                <td class="mono">${a.student.RollNo}</td>
+                <td>${a.RequestedType}</td>
+                <td class="mono">${a.room.RoomNumber}</td>
+                <td>${fmtDate(a.AppDate)}</td>
+                <td>${statusPill(a.Status)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `
+        <div class="card empty-state">
+          <div class="icon">✓</div>
+          <div class="title">All caught up</div>
+          <p>No pending applications right now.</p>
+        </div>
+      `}
+    `;
+  }
+</script>
+
+</body>
+</html>

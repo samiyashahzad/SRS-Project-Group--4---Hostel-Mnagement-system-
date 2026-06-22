@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Room Map — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'rooms',
+    eyebrow: 'Warden Console',
+    title: 'Room Map',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const rooms = roomsFull();
+    const byFloor = {};
+    rooms.forEach(r => {
+      const fn = r.floor.FloorNumber;
+      if (!byFloor[fn]) byFloor[fn] = [];
+      byFloor[fn].push(r);
+    });
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-4" style="margin-bottom:8px;">
+        <div class="stat-card accent-green">
+          <div class="label">Available</div>
+          <div class="value">${rooms.filter(r=>r.Status==='Available').length}</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Full</div>
+          <div class="value">${rooms.filter(r=>r.Status==='Full').length}</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="label">Maintenance</div>
+          <div class="value">${rooms.filter(r=>r.Status==='Maintenance').length}</div>
+        </div>
+        <div class="stat-card accent-navy">
+          <div class="label">Total beds</div>
+          <div class="value">${rooms.reduce((s,r)=>s+r.Capacity,0)}</div>
+        </div>
+      </div>
+
+      ${Object.entries(byFloor).map(([fn, frooms]) => `
+        <div class="section-head"><h2>Floor ${fn}</h2><span class="count">${frooms.length} rooms</span></div>
+        <div class="room-map">
+          ${frooms.map(r => `
+            <div class="room-tile ${r.Status.toLowerCase()}">
+              <div class="dot"></div>
+              <div class="rn">${r.RoomNumber}</div>
+              <div class="occ">${r.CurrentOccupants}/${r.Capacity} occupied</div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+
+      <div class="flex gap-12" style="margin-top:24px; font-size:12.5px;" class="muted">
+        <span class="flex gap-8" style="align-items:center;"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;"></span> Available</span>
+        <span class="flex gap-8" style="align-items:center;"><span style="width:8px;height:8px;border-radius:50%;background:var(--brick);display:inline-block;"></span> Full</span>
+        <span class="flex gap-8" style="align-items:center;"><span style="width:8px;height:8px;border-radius:50%;background:var(--amber);display:inline-block;"></span> Maintenance</span>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>

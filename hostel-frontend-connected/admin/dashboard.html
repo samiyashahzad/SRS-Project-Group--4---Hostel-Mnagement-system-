@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'dashboard',
+    eyebrow: 'Admin Console',
+    title: 'System Overview',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const adminRecord = DB.ADMIN.find(a => a.AdminID === session.UserID);
+    const rooms = roomsFull();
+    const apps = applicationsFull();
+    const payments = paymentsFull();
+    const students = allStudentsFull();
+    const staffRoles = ['Warden', 'Accountant', 'MessManager'];
+    const staffCount = DB.USER.filter(u => staffRoles.includes(u.Role)).length;
+    const revenue = payments.filter(p => p.Status === 'Paid').reduce((s,p) => s + Number(p.Amount), 0);
+    const outstanding = payments.filter(p => p.Status !== 'Paid').reduce((s,p) => s + Number(p.Amount), 0);
+
+    const statusPill = (status) => {
+      const map = { Approved: 'green', Pending: 'amber', Rejected: 'brick', Paid: 'green', Unpaid: 'brick' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="id-card">
+        <div class="id-left">
+          <div class="id-eyebrow">${adminRecord.AuthLevel}</div>
+          <h2>${session.Name}</h2>
+          <div class="id-meta">Full system access &middot; ${session.Email}</div>
+        </div>
+        <div class="id-right">
+          <div class="id-stat">
+            <div class="n">${students.length}</div>
+            <div class="l">Students</div>
+          </div>
+          <div class="id-stat">
+            <div class="n">${staffCount}</div>
+            <div class="l">Staff</div>
+          </div>
+          <div class="id-stat">
+            <div class="n">${rooms.length}</div>
+            <div class="l">Rooms</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-top:22px;">
+        <div class="stat-card accent-navy">
+          <div class="label">Occupancy rate</div>
+          <div class="value">${Math.round(rooms.reduce((s,r)=>s+r.CurrentOccupants,0) / rooms.reduce((s,r)=>s+r.Capacity,0) * 100)}%</div>
+          <div class="delta">${rooms.reduce((s,r)=>s+r.CurrentOccupants,0)} / ${rooms.reduce((s,r)=>s+r.Capacity,0)} beds</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="label">Pending applications</div>
+          <div class="value">${apps.filter(a=>a.Status==='Pending').length}</div>
+          <div class="delta">need warden review</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="label">Revenue collected</div>
+          <div class="value">${fmtMoney(revenue)}</div>
+          <div class="delta">this term</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Outstanding fees</div>
+          <div class="value">${fmtMoney(outstanding)}</div>
+          <div class="delta">across ${payments.filter(p=>p.Status!=='Paid').length} students</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Recent applications</h2>
+        <a href="applications.html" class="muted" style="font-size:12.5px;">View all →</a>
+      </div>
+      <table class="ledger">
+        <thead><tr><th>Student</th><th>Room</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          ${apps.slice(0,5).map(a => `
+            <tr>
+              <td>${a.student.Name}</td>
+              <td class="mono">${a.room.RoomNumber}</td>
+              <td>${a.RequestedType}</td>
+              <td>${fmtDate(a.AppDate)}</td>
+              <td>${statusPill(a.Status)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>

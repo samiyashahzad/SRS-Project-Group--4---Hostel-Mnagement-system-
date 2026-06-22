@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Room — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/api.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  async function init() {
+    const session = renderShell({
+      activeKey: "dashboard",
+      eyebrow: "Student Portal",
+      title: "My Room",
+      metaRight: fmtDate(new Date()),
+    });
+    if (!session) return;
+
+    const content = document.getElementById("page-content");
+    content.innerHTML = `<div class="card empty-state"><div class="icon">⏳</div><div class="title">Loading your records…</div></div>`;
+
+    try {
+      // These hit the real Flask API now, which runs real SQL against MySQL
+      const [applications, payments, messCards] = await Promise.all([
+        applicationsFull(),
+        paymentsFull(),
+        messFull(),
+      ]);
+
+      const app = applications.find(a => a.StudentID === session.UserID);
+      const payment = payments.find(p => p.StudentID === session.UserID);
+      const messCard = messCards.find(m => m.StudentID === session.UserID);
+
+      const statusPill = (status) => {
+        const map = {
+          Approved: "green", Paid: "green", Active: "green",
+          Pending: "amber", Unpaid: "brick", Rejected: "brick", Suspended: "brick",
+        };
+        return `<span class="pill ${map[status] || "navy"}">${status}</span>`;
+      };
+
+      content.innerHTML = `
+        <div class="id-card">
+          <div class="id-left">
+            <div class="id-eyebrow">Resident ID</div>
+            <h2>${session.Name}</h2>
+            <div class="id-meta">${session.Email}</div>
+          </div>
+          <div class="id-right">
+            <div class="id-stat">
+              <div class="n">${app ? app.RoomNumber : "—"}</div>
+              <div class="l">Room No.</div>
+            </div>
+            <div class="id-stat">
+              <div class="n">${app ? app.RequestedType : "—"}</div>
+              <div class="l">Room Type</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:22px;">
+          <div class="stat-card accent-navy">
+            <div class="label">Room Allocation</div>
+            <div class="value">${app ? statusPill(app.Status) : '<span class="pill amber">No application</span>'}</div>
+            <div class="delta">Applied ${app ? fmtDate(app.AppDate) : "—"}</div>
+          </div>
+          <div class="stat-card accent-rust">
+            <div class="label">Fee Status</div>
+            <div class="value">${payment ? statusPill(payment.Status) : "—"}</div>
+            <div class="delta">${payment ? fmtMoney(payment.Amount) + " · " + payment.PaymentType : "No record"}</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="label">Mess Card</div>
+            <div class="value">${messCard ? statusPill(messCard.Status) : "—"}</div>
+            <div class="delta">${messCard ? messCard.PackageType + " package" : "No card issued"}</div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>Room details</h2>
+        </div>
+        ${app ? `
+          <div class="card card-pad">
+            <div class="grid grid-3">
+              <div>
+                <label>Room number</label>
+                <div class="mono" style="font-size:15px;">${app.RoomNumber}</div>
+              </div>
+              <div>
+                <label>Requested type</label>
+                <div class="mono" style="font-size:15px;">${app.RequestedType}</div>
+              </div>
+              <div>
+                <label>Status</label>
+                <div>${statusPill(app.Status)}</div>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="card empty-state">
+            <div class="icon">🔑</div>
+            <div class="title">No room assigned yet</div>
+            <p>Your application is still pending review by the warden's office.</p>
+          </div>
+        `}
+
+        <div class="section-head">
+          <h2>Quick links</h2>
+        </div>
+        <div class="grid grid-3">
+          <a href="application.html" class="card card-pad" style="text-decoration:none;">
+            <div style="font-family:var(--font-display); font-size:16px; color:var(--navy-950); margin-bottom:4px;">View application</div>
+            <div class="muted" style="font-size:13px;">Track your room request status</div>
+          </a>
+          <a href="fees.html" class="card card-pad" style="text-decoration:none;">
+            <div style="font-family:var(--font-display); font-size:16px; color:var(--navy-950); margin-bottom:4px;">Pay hostel fees</div>
+            <div class="muted" style="font-size:13px;">View challans &amp; payment history</div>
+          </a>
+          <a href="mess.html" class="card card-pad" style="text-decoration:none;">
+            <div style="font-family:var(--font-display); font-size:16px; color:var(--navy-950); margin-bottom:4px;">Mess card</div>
+            <div class="muted" style="font-size:13px;">Check your meal package &amp; status</div>
+          </a>
+        </div>
+      `;
+    } catch (err) {
+      content.innerHTML = `
+        <div class="card empty-state">
+          <div class="icon">⚠️</div>
+          <div class="title">Couldn't load your data</div>
+          <p>${err.message.includes("fetch") ? "Can't reach the backend. Make sure app.py is running at 127.0.0.1:5000." : err.message}</p>
+        </div>
+      `;
+    }
+  }
+
+  init();
+</script>
+
+</body>
+</html>

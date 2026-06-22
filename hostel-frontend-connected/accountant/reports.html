@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'reports',
+    eyebrow: 'Accounts Office',
+    title: 'Reports',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const payments = paymentsFull();
+    const byMethod = {};
+    payments.forEach(p => { byMethod[p.PaymentType] = (byMethod[p.PaymentType]||0) + Number(p.Amount); });
+    const maxMethod = Math.max(...Object.values(byMethod), 1);
+
+    const revenue = payments.filter(p=>p.Status==='Paid').reduce((s,p)=>s+Number(p.Amount),0);
+    const outstanding = payments.filter(p=>p.Status!=='Paid').reduce((s,p)=>s+Number(p.Amount),0);
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-2">
+        <div class="card card-pad">
+          <h2 style="font-size:17px; margin-bottom:18px;">Collections by method</h2>
+          ${Object.entries(byMethod).map(([method, amt]) => `
+            <div style="margin-bottom:12px;">
+              <div class="flex-between" style="font-size:12.5px; margin-bottom:4px;">
+                <span>${method}</span><span class="mono muted">${fmtMoney(amt)}</span>
+              </div>
+              <div style="background:var(--paper-dim); border-radius:100px; height:8px; overflow:hidden;">
+                <div style="background:var(--navy-900); height:100%; width:${amt/maxMethod*100}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card card-pad">
+          <h2 style="font-size:17px; margin-bottom:18px;">Term summary</h2>
+          <div class="grid grid-2" style="margin-bottom:16px;">
+            <div>
+              <label>Collected</label>
+              <div class="mono" style="font-size:18px; color:var(--green);">${fmtMoney(revenue)}</div>
+            </div>
+            <div>
+              <label>Outstanding</label>
+              <div class="mono" style="font-size:18px; color:var(--brick);">${fmtMoney(outstanding)}</div>
+            </div>
+          </div>
+          <label>Collection rate</label>
+          <div style="background:var(--paper-dim); border-radius:100px; height:10px; margin-top:8px; overflow:hidden;">
+            <div style="background:var(--green); height:100%; width:${Math.round(revenue/(revenue+outstanding)*100)}%;"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>

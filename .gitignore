@@ -1,0 +1,19 @@
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Local database / editor artifacts
+*.sqlite
+*.db
+.vscode/
+.idea/
+

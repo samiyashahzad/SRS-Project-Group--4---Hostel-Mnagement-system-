@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mess Card — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'mess',
+    eyebrow: 'Student Portal',
+    title: 'Mess Card',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const card = messFull().find(m => m.StudentID === session.UserID);
+
+    const PACKAGE_INFO = {
+      Standard: { meals: '2 meals/day', price: 8000 },
+      Premium: { meals: '3 meals/day', price: 12000 },
+      VIP: { meals: '3 meals/day + snacks', price: 16000 },
+    };
+
+    document.getElementById('page-content').innerHTML = card ? `
+      <div class="id-card">
+        <div class="id-left">
+          <div class="id-eyebrow">Mess Card</div>
+          <h2>${card.PackageType} Package</h2>
+          <div class="id-meta">Card #${String(card.MessCardID).padStart(4,'0')} &middot; Issued ${fmtDate(card.MealDate)}</div>
+        </div>
+        <div class="id-right">
+          <div class="id-stat">
+            <div class="n">${PACKAGE_INFO[card.PackageType]?.meals.split(' ')[0] || '—'}</div>
+            <div class="l">Meals / Day</div>
+          </div>
+          <div class="id-stat">
+            <div class="n" style="color:${card.Status === 'Active' ? 'var(--green)' : 'var(--brick)'};">${card.Status === 'Active' ? '●' : '○'}</div>
+            <div class="l">${card.Status}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>Package details</h2></div>
+      <div class="card card-pad">
+        <div class="grid grid-3">
+          <div>
+            <label>Package</label>
+            <div class="mono">${card.PackageType}</div>
+          </div>
+          <div>
+            <label>Meal coverage</label>
+            <div class="mono">${PACKAGE_INFO[card.PackageType]?.meals || '—'}</div>
+          </div>
+          <div>
+            <label>Monthly rate</label>
+            <div class="mono">${fmtMoney(PACKAGE_INFO[card.PackageType]?.price || 0)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>Upgrade package</h2></div>
+      <div class="grid grid-3">
+        ${Object.entries(PACKAGE_INFO).map(([name, info]) => `
+          <div class="card card-pad" style="${name === card.PackageType ? 'border-color:var(--rust); border-width:2px;' : ''}">
+            <div style="font-family:var(--font-display); font-size:17px; margin-bottom:6px;">${name}</div>
+            <div class="muted" style="font-size:13px; margin-bottom:10px;">${info.meals}</div>
+            <div class="mono" style="font-size:15px; margin-bottom:14px;">${fmtMoney(info.price)}/mo</div>
+            ${name === card.PackageType
+              ? `<span class="pill green">Current plan</span>`
+              : `<button class="btn btn-ghost btn-sm">Switch to ${name}</button>`}
+          </div>
+        `).join('')}
+      </div>
+    ` : `
+      <div class="card empty-state">
+        <div class="icon">🍽️</div>
+        <div class="title">No mess card issued</div>
+        <p>Visit the mess office to register for a meal package.</p>
+      </div>
+    `;
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applications — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'applications',
+    eyebrow: 'Warden Console',
+    title: 'Applications',
+    metaRight: fmtDate(new Date()),
+  });
+
+  let filter = 'All';
+
+  function renderTable() {
+    const apps = applicationsFull().filter(a => filter === 'All' || a.Status === filter);
+
+    const statusPill = (status) => {
+      const map = { Approved: 'green', Pending: 'amber', Rejected: 'brick' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('app-table').innerHTML = apps.length ? `
+      <table class="ledger">
+        <thead>
+          <tr><th>App ID</th><th>Student</th><th>Roll No.</th><th>Requested</th><th>Room</th><th>Date</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${apps.map(a => `
+            <tr>
+              <td class="mono">#${String(a.AppID).padStart(4,'0')}</td>
+              <td>${a.student.Name}</td>
+              <td class="mono">${a.student.RollNo}</td>
+              <td>${a.RequestedType}</td>
+              <td class="mono">${a.room.RoomNumber}</td>
+              <td>${fmtDate(a.AppDate)}</td>
+              <td>${statusPill(a.Status)}</td>
+              <td>
+                ${a.Status === 'Pending' ? `
+                  <div class="flex gap-8">
+                    <button class="btn btn-sm" style="background:var(--green); color:white;" onclick="decide(${a.AppID}, 'Approved')">Approve</button>
+                    <button class="btn btn-ghost btn-sm" onclick="decide(${a.AppID}, 'Rejected')">Reject</button>
+                  </div>
+                ` : `<span class="muted" style="font-size:12px;">Resolved</span>`}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    ` : `
+      <div class="card empty-state">
+        <div class="icon">📋</div>
+        <div class="title">No applications in this view</div>
+        <p>Try a different filter.</p>
+      </div>
+    `;
+  }
+
+  function decide(appId, status) {
+    decideApplication(appId, status, session.UserID);
+    renderTable();
+  }
+
+  if (session) {
+    document.getElementById('page-content').innerHTML = `
+      <div class="flex gap-8" style="margin-bottom:20px;">
+        ${['All', 'Pending', 'Approved', 'Rejected'].map(f => `
+          <button class="btn ${filter === f ? 'btn-primary' : 'btn-ghost'} btn-sm" onclick="setFilter('${f}')" id="filter-${f}">${f}</button>
+        `).join('')}
+      </div>
+      <div id="app-table"></div>
+    `;
+    renderTable();
+
+    window.setFilter = (f) => {
+      filter = f;
+      document.querySelectorAll('[id^="filter-"]').forEach(b => b.className = 'btn btn-ghost btn-sm');
+      document.getElementById('filter-' + f).className = 'btn btn-primary btn-sm';
+      renderTable();
+    };
+  }
+</script>
+
+</body>
+</html>

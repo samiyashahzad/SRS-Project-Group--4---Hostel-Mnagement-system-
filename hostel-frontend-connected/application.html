@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Application — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <div class="login-art">
+    <div class="brandmark">University of Sargodha Hostel Management System</div>
+    <div class="quote">
+      Start your hostel journey<br>
+      with a <span class="hi">single application</span>.
+    </div>
+    <div class="stamp">Submit your details, wait for warden approval, then log in.</div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-box" style="max-width: 720px;">
+      <div class="eyebrow">Hostel Admissions</div>
+      <h1>New student application</h1>
+      <p class="sub-copy">Fill in your details below. The warden will review your request and assign a room if approved.</p>
+
+      <form id="application-form">
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" type="text" placeholder="Ayesha Khan" required>
+          </div>
+          <div class="field">
+            <label for="username">Desired username</label>
+            <input id="username" type="text" placeholder="ayesha_khan" required>
+          </div>
+          <div class="field">
+            <label for="password">Desired password</label>
+            <input id="password" type="password" placeholder="Create a password" required>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="ayesha@gmail.com" required>
+          </div>
+          <div class="field">
+            <label for="contact_no">Contact number</label>
+            <input id="contact_no" type="text" placeholder="03XXXXXXXXX" required>
+          </div>
+          <div class="field">
+            <label for="roll_no">Roll number</label>
+            <input id="roll_no" type="text" placeholder="BSAI51S25R012" required>
+          </div>
+          <div class="field">
+            <label for="dept">Department</label>
+            <input id="dept" type="text" placeholder="Artificial Intelligence" required>
+          </div>
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" required>
+              <option value="">Select gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="requested_type">Requested room type</label>
+            <select id="requested_type" required>
+              <option value="">Select room type</option>
+              <option>Single</option>
+              <option>Double</option>
+              <option>Quad</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit-btn" style="margin-top: 12px;">Submit application</button>
+      </form>
+
+      <div id="result-box" class="demo-note" style="display:none; margin-top:16px;"></div>
+
+      <a href="login.html" class="btn btn-ghost" style="display:block; margin-top:12px; text-align:center; text-decoration:none;">
+        Back to login
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+  const form = document.getElementById('application-form');
+  const resultBox = document.getElementById('result-box');
+  const submitBtn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    resultBox.style.display = 'none';
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const payload = {
+      username: document.getElementById('username').value.trim(),
+      password: document.getElementById('password').value,
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      contact_no: document.getElementById('contact_no').value.trim(),
+      roll_no: document.getElementById('roll_no').value.trim(),
+      dept: document.getElementById('dept').value.trim(),
+      gender: document.getElementById('gender').value,
+      requested_type: document.getElementById('requested_type').value,
+    };
+
+    try {
+      const result = submitPublicApplication(payload);
+      resultBox.textContent = `Application submitted successfully. Your application ID is ${result.application_id}. Wait for warden approval before logging in.`;
+      resultBox.style.display = 'block';
+      form.reset();
+    } catch (err) {
+      resultBox.textContent = err.message || 'Could not submit your application.';
+      resultBox.style.display = 'block';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit application';
+    }
+  });
+</script>
+
+</body>
+</html>

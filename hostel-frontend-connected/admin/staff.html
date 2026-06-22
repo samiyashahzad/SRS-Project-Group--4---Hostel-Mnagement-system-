@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'staff',
+    eyebrow: 'Admin Console',
+    title: 'Staff',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const wardens = DB.WARDEN.map(w => ({ ...userById(w.WardenID), ...w }));
+    const accountants = DB.ACCOUNTANT.map(a => ({ ...userById(a.AccountantID), ...a }));
+    const messManagers = DB.MESS_MANAGER.map(m => ({ ...userById(m.ManagerID), ...m }));
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="section-head"><h2>Wardens</h2><span class="count">${wardens.length}</span></div>
+      <table class="ledger">
+        <thead><tr><th>Name</th><th>Email</th><th>Contact</th><th>Block</th><th>Shift</th></tr></thead>
+        <tbody>
+          ${wardens.map(w => `
+            <tr>
+              <td>${w.Name}</td>
+              <td class="mono" style="font-size:12px;">${w.Email}</td>
+              <td class="mono">${w.ContactNo}</td>
+              <td>${w.AssignedBlock}</td>
+              <td><span class="pill navy">${w.Shift}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <div class="section-head"><h2>Accountants</h2><span class="count">${accountants.length}</span></div>
+      <table class="ledger">
+        <thead><tr><th>Name</th><th>Email</th><th>Contact</th><th>Employee No.</th></tr></thead>
+        <tbody>
+          ${accountants.map(a => `
+            <tr>
+              <td>${a.Name}</td>
+              <td class="mono" style="font-size:12px;">${a.Email}</td>
+              <td class="mono">${a.ContactNo}</td>
+              <td class="mono">${a.EmployeeNo}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <div class="section-head"><h2>Mess managers</h2><span class="count">${messManagers.length}</span></div>
+      <table class="ledger">
+        <thead><tr><th>Name</th><th>Email</th><th>Contact</th><th>Shift</th></tr></thead>
+        <tbody>
+          ${messManagers.map(m => `
+            <tr>
+              <td>${m.Name}</td>
+              <td class="mono" style="font-size:12px;">${m.Email}</td>
+              <td class="mono">${m.ContactNo}</td>
+              <td><span class="pill navy">${m.Shift}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>

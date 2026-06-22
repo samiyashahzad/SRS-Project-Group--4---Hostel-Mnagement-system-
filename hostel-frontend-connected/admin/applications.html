@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applications — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'applications',
+    eyebrow: 'Admin Console',
+    title: 'All Applications',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const apps = applicationsFull();
+    const statusPill = (status) => {
+      const map = { Approved: 'green', Pending: 'amber', Rejected: 'brick' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="section-head">
+        <h2>System-wide applications</h2>
+        <span class="count">${apps.length} total</span>
+      </div>
+      <table class="ledger">
+        <thead>
+          <tr><th>App ID</th><th>Student</th><th>Roll No.</th><th>Requested</th><th>Room</th><th>Date</th><th>Reviewed by</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          ${apps.map(a => `
+            <tr>
+              <td class="mono">#${String(a.AppID).padStart(4,'0')}</td>
+              <td>${a.student.Name}</td>
+              <td class="mono">${a.student.RollNo}</td>
+              <td>${a.RequestedType}</td>
+              <td class="mono">${a.room.RoomNumber}</td>
+              <td>${fmtDate(a.AppDate)}</td>
+              <td>${a.warden ? a.warden.Name : '—'}</td>
+              <td>${statusPill(a.Status)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+</script>
+
+</body>
+</html>

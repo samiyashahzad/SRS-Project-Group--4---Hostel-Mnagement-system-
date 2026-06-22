@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Payments — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'fees',
+    eyebrow: 'Student Portal',
+    title: 'Fee Payments',
+    metaRight: fmtDate(new Date()),
+  });
+
+  if (session) {
+    const myPayments = paymentsFull().filter(p => p.StudentID === session.UserID);
+    const totalDue = myPayments.filter(p => p.Status !== 'Paid').reduce((s, p) => s + Number(p.Amount), 0);
+    const totalPaid = myPayments.filter(p => p.Status === 'Paid').reduce((s, p) => s + Number(p.Amount), 0);
+
+    const statusPill = (status) => {
+      const map = { Paid: 'green', Unpaid: 'brick', Pending: 'amber' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-3">
+        <div class="stat-card accent-green">
+          <div class="label">Total paid</div>
+          <div class="value">${fmtMoney(totalPaid)}</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Outstanding</div>
+          <div class="value">${fmtMoney(totalDue)}</div>
+        </div>
+        <div class="stat-card accent-navy">
+          <div class="label">Total records</div>
+          <div class="value">${myPayments.length}</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Payment history</h2>
+        <span class="count">${myPayments.length} record${myPayments.length !== 1 ? 's' : ''}</span>
+      </div>
+
+      ${myPayments.length ? `
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Payment ID</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${myPayments.map(p => `
+              <tr>
+                <td class="mono">#${String(p.PaymentID).padStart(5,'0')}</td>
+                <td class="mono">${fmtMoney(p.Amount)}</td>
+                <td>${fmtDate(p.PaymentDate)}</td>
+                <td>${p.PaymentType}</td>
+                <td>${statusPill(p.Status)}</td>
+                <td>${p.Status !== 'Paid' ? '<button class="btn btn-rust btn-sm">Pay now</button>' : '<span class="muted" style="font-size:12px;">Receipt sent</span>'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `
+        <div class="card empty-state">
+          <div class="icon">🧾</div>
+          <div class="title">No fee records yet</div>
+          <p>Your hostel fee challan will appear here once issued by the accounts office.</p>
+        </div>
+      `}
+    `;
+  }
+</script>
+
+</body>
+</html>

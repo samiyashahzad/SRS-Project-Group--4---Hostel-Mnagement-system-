@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meal Cards — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'mess',
+    eyebrow: 'Mess Office',
+    title: 'Meal Cards',
+    metaRight: fmtDate(new Date()),
+  });
+
+  function renderCards() {
+    const cards = messFull();
+    document.getElementById('cards-table').innerHTML = `
+      <table class="ledger">
+        <thead>
+          <tr><th>Card ID</th><th>Student</th><th>Roll No.</th><th>Package</th><th>Issued</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${cards.map(c => `
+            <tr>
+              <td class="mono">#${String(c.MessCardID).padStart(4,'0')}</td>
+              <td>${c.student.Name}</td>
+              <td class="mono">${c.student.RollNo}</td>
+              <td>${c.PackageType}</td>
+              <td>${fmtDate(c.MealDate)}</td>
+              <td><span class="pill ${c.Status==='Active'?'green':'brick'}">${c.Status}</span></td>
+              <td>
+                <button class="btn btn-sm ${c.Status==='Active' ? 'btn-ghost' : ''}" style="${c.Status==='Active' ? '' : 'background:var(--green); color:white;'}" onclick="toggleStatus(${c.MessCardID})">
+                  ${c.Status === 'Active' ? 'Suspend' : 'Reactivate'}
+                </button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function toggleStatus(cardId) {
+    const current = DB.MESS.find(m => m.MessCardID === cardId);
+    if (!current) return;
+    setMessStatus(cardId, current.Status === 'Active' ? 'Suspended' : 'Active');
+    renderCards();
+  }
+
+  if (session) {
+    const cards = messFull();
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-3" style="margin-bottom:8px;">
+        <div class="stat-card accent-green">
+          <div class="label">Active cards</div>
+          <div class="value">${cards.filter(c=>c.Status==='Active').length}</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Suspended</div>
+          <div class="value">${cards.filter(c=>c.Status==='Suspended').length}</div>
+        </div>
+        <div class="stat-card accent-navy">
+          <div class="label">Total cards</div>
+          <div class="value">${cards.length}</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>All meal cards</h2>
+        <span class="count">${cards.length} students</span>
+      </div>
+      <div id="cards-table"></div>
+    `;
+    renderCards();
+    window.toggleStatus = toggleStatus;
+  }
+</script>
+
+</body>
+</html>

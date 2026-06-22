@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fee Ledger — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'fees',
+    eyebrow: 'Accounts Office',
+    title: 'Fee Ledger',
+    metaRight: fmtDate(new Date()),
+  });
+
+  function renderLedger() {
+    const payments = paymentsFull();
+    const statusPill = (status) => {
+      const map = { Paid: 'green', Unpaid: 'brick', Pending: 'amber' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('ledger-table').innerHTML = `
+      <table class="ledger">
+        <thead>
+          <tr><th>Payment ID</th><th>Student</th><th>Roll No.</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th><th>Update</th></tr>
+        </thead>
+        <tbody>
+          ${payments.map(p => `
+            <tr>
+              <td class="mono">#${String(p.PaymentID).padStart(5,'0')}</td>
+              <td>${p.student.Name}</td>
+              <td class="mono">${p.student.RollNo}</td>
+              <td class="mono">${fmtMoney(p.Amount)}</td>
+              <td>${fmtDate(p.PaymentDate)}</td>
+              <td>${p.PaymentType}</td>
+              <td>${statusPill(p.Status)}</td>
+              <td>
+                <select onchange="updateStatus(${p.PaymentID}, this.value)" style="font-size:12px; padding:5px 8px;">
+                  <option ${p.Status==='Paid'?'selected':''} value="Paid">Paid</option>
+                  <option ${p.Status==='Pending'?'selected':''} value="Pending">Pending</option>
+                  <option ${p.Status==='Unpaid'?'selected':''} value="Unpaid">Unpaid</option>
+                </select>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function updateStatus(paymentId, status) {
+    setPaymentStatus(paymentId, status);
+    renderLedger();
+  }
+
+  if (session) {
+    const payments = paymentsFull();
+    document.getElementById('page-content').innerHTML = `
+      <div class="grid grid-3" style="margin-bottom:8px;">
+        <div class="stat-card accent-green">
+          <div class="label">Paid</div>
+          <div class="value">${payments.filter(p=>p.Status==='Paid').length}</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="label">Pending</div>
+          <div class="value">${payments.filter(p=>p.Status==='Pending').length}</div>
+        </div>
+        <div class="stat-card accent-brick">
+          <div class="label">Unpaid</div>
+          <div class="value">${payments.filter(p=>p.Status==='Unpaid').length}</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>All transactions</h2>
+        <span class="count">${payments.length} records</span>
+      </div>
+      <div id="ledger-table"></div>
+    `;
+    renderLedger();
+    window.updateStatus = updateStatus;
+  }
+</script>
+
+</body>
+</html>

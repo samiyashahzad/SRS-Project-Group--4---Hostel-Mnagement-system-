@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rooms & Floors — University of Sargodha Hostel Management System</title>
+<link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+<div id="shell-root"></div>
+
+<script src="../js/data.js"></script>
+<script src="../js/shell.js"></script>
+<script>
+  const session = renderShell({
+    activeKey: 'rooms',
+    eyebrow: 'Admin Console',
+    title: 'Rooms & Floors',
+    metaRight: fmtDate(new Date()),
+  });
+
+  function renderRoomsTable() {
+    const rooms = roomsFull();
+    const statusPill = (status) => {
+      const map = { Available: 'green', Full: 'brick', Maintenance: 'amber' };
+      return `<span class="pill ${map[status] || 'navy'}">${status}</span>`;
+    };
+
+    document.getElementById('rooms-table').innerHTML = `
+      <table class="ledger">
+        <thead>
+          <tr><th>Room No.</th><th>Floor</th><th>Capacity</th><th>Occupants</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${rooms.map(r => `
+            <tr>
+              <td class="mono">${r.RoomNumber}</td>
+              <td>${r.floor.FloorNumber}</td>
+              <td class="mono">${r.Capacity}</td>
+              <td class="mono">${r.CurrentOccupants}</td>
+              <td>${statusPill(r.Status)}</td>
+              <td>
+                <select onchange="setMaintenance(${r.RoomID}, this.value)" style="font-size:12px; padding:5px 8px;">
+                  <option ${r.Status==='Available'?'selected':''} value="Available">Available</option>
+                  <option ${r.Status==='Full'?'selected':''} value="Full">Full</option>
+                  <option ${r.Status==='Maintenance'?'selected':''} value="Maintenance">Maintenance</option>
+                </select>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  function setMaintenance(roomId, status) {
+    setRoomStatus(roomId, status);
+    renderRoomsTable();
+  }
+
+  if (session) {
+    const floors = DB.FLOOR;
+    document.getElementById('page-content').innerHTML = `
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div class="grid grid-3" style="flex:1; margin-right:18px;">
+          <div class="stat-card accent-navy">
+            <div class="label">Total floors</div>
+            <div class="value">${floors.length}</div>
+          </div>
+          <div class="stat-card accent-rust">
+            <div class="label">Total rooms</div>
+            <div class="value">${DB.ROOM.length}</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="label">Total bed capacity</div>
+            <div class="value">${DB.ROOM.reduce((s,r)=>s+r.Capacity,0)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>All rooms</h2>
+        <span class="count">${DB.ROOM.length} rooms across ${floors.length} floors</span>
+      </div>
+      <div id="rooms-table"></div>
+    `;
+    renderRoomsTable();
+    window.setMaintenance = setMaintenance;
+  }
+</script>
+
+</body>
+</html>
