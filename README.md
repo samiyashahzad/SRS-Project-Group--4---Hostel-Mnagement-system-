@@ -85,7 +85,7 @@ hostel-frontend-connected/login.html
 
 🎥 **Watch the project demonstration here:**
 
-[Demo Video]([https://drive.google.com/file/d/16vvZwFUPE2wf3EF5Pdb5tfaI-o0NKLhA/view?usp=sharing))
+🎥 [Project Demonstration Video](https://drive.google.com/file/d/16vvZwFUPE2wf3EF5Pdb5tfaI-o0NKLhA/view?usp=sharing)
 
 ---
 
